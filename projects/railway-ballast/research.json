@@ -1,0 +1,76 @@
+{
+  "topic": "Why railway tracks have crushed stones underneath them",
+  "researched": "2026-12-14",
+  "claims": [
+    {
+      "claim": "Railway ballast is typically 150-300mm (6-12 inches) deep beneath the sleepers",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Track_ballast",
+        "https://www.txdot.gov/manuals/rrd/rho/exhibit_a_and_pse_design/track_design-i1005639/ballast-i1005789.html"
+      ],
+      "confidence": "high",
+      "detail": "TxDOT specifies 9-12 inches below tie bottoms. Wikipedia notes 150mm minimum, 300mm practical limit for vibration benefit. High-speed lines may need up to 500mm."
+    },
+    {
+      "claim": "Crushed angular stones interlock to grip sleepers and resist movement",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Track_ballast",
+        "https://www.trains.com/?p=39320"
+      ],
+      "confidence": "high",
+      "detail": "Angular faces interlock better than rounded gravel. Specifications limit flat/elongated pieces to 5% by weight (Metrolinx)."
+    },
+    {
+      "claim": "Ballast distributes train load to subgrade, with pressures averaging 100 psi under each tie",
+      "sources": [
+        "https://www.trains.com/?p=39320"
+      ],
+      "confidence": "medium",
+      "detail": "Single source (Trains magazine). The 100 psi figure is specific to their context. Freight axle loads are typically 22.5-39 tonnes."
+    },
+    {
+      "claim": "Ballast drains water away from rails and sleepers, preventing rot and corrosion",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Track_ballast",
+        "https://www.trains.com/?p=39320"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim": "Good drainage suppresses weed growth by keeping the track bed dry and soil-free",
+      "sources": [
+        "https://www.trains.com/?p=39320"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim": "Ballast prevents track buckling in continuous welded rail by providing lateral resistance",
+      "sources": [
+        "https://repository.tudelft.nl/file/File_60b5d90a-ceb8-4e78-9ab8-f80bf7cfd943",
+        "https://en.wikipedia.org/wiki/Track_ballast"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim": "Tamping machines compact ballast by inserting vibrating tools between sleepers",
+      "sources": [
+        "https://www.Wikipedia.org/wiki/Tamping"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim": "Without ballast, ties would sink unevenly into the subgrade under train loads",
+      "sources": [
+        "https://www.trains.com/?p=39320"
+      ],
+      "confidence": "high"
+    },
+    {
+      "claim": "Common ballast stone types: granite, trap rock (basalt), limestone",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Track_ballast"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

@@ -168,6 +168,240 @@ SCENES.cutaway = (s) => {
     man.walk(lt * 4, .3);
   }, overlay(lt, p) { bigTitle(s.title, (1 - p * 4) + .0001); } };
 };
+
+// ---------- railway ballast scenes ----------
+function rail(sc, x, z, len) {
+  const r = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.15, len), mat(0x6a6a6a, 0.3, 0.9));
+  r.position.set(x, 0.075, z); r.castShadow = true; r.receiveShadow = true; sc.add(r); return r;
+}
+function sleeper(sc, z) {
+  const s = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.15, 0.22), mat(0x5a3a1a, 0.9));
+  s.position.set(0, -0.05, z); s.castShadow = true; s.receiveShadow = true; sc.add(s); return s;
+}
+function ballastStone(sc, x, y, z, seed) {
+  const r = rng(seed);
+  const sx = 0.08 + r() * 0.12, sy = 0.06 + r() * 0.08, sz = 0.08 + r() * 0.1;
+  const geo = new THREE.BoxGeometry(sx, sy, sz);
+  const positions = geo.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    positions.setX(i, positions.getX(i) + (r() - 0.5) * 0.03);
+    positions.setY(i, positions.getY(i) + (r() - 0.5) * 0.03);
+    positions.setZ(i, positions.getZ(i) + (r() - 0.5) * 0.03);
+  }
+  geo.computeVertexNormals();
+  const grey = 0.45 + r() * 0.25;
+  const m = new THREE.Mesh(geo, mat(new THREE.Color(grey, grey * 0.95, grey * 0.9), 0.85));
+  m.position.set(x, y, z); m.rotation.set(r() * 1.5, r() * 1.5, r() * 1.5);
+  m.castShadow = true; m.receiveShadow = true; sc.add(m); return m;
+}
+function ballastBed(sc, count, xRange, yMin, yMax, zRange, seedBase) {
+  const stones = [];
+  for (let i = 0; i < count; i++) {
+    const r = rng(seedBase + i * 7);
+    const x = (r() - 0.5) * xRange;
+    const y = yMin + r() * (yMax - yMin);
+    const z = (r() - 0.5) * zRange;
+    stones.push(ballastStone(sc, x, y, z, seedBase + i * 13));
+  }
+  return stones;
+}
+function groundLayers(sc, w, d, z, cutFace) {
+  const soils = [0x6b4a2b, 0x8a6a45, 0xa98b5f, 0x7d7f84];
+  const layerH = d / soils.length;
+  soils.forEach((c, i) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, layerH, cutFace ? w / 2 : w), mat(c, 0.95));
+    b.position.set(0, -0.3 - i * layerH - layerH / 2, cutFace ? -w / 4 + z : z);
+    b.receiveShadow = true; sc.add(b);
+  });
+}
+function trackSection(sc, zStart, zEnd, withBallast, ballastCount) {
+  const len = zEnd - zStart, mid = (zStart + zEnd) / 2;
+  if (withBallast) {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.3, len), mat(0x888078, 0.9));
+    bed.position.set(0, -0.15, mid); bed.receiveShadow = true; sc.add(bed);
+    ballastBed(sc, ballastCount || 120, 3.2, -0.28, 0.02, len - 0.2, 42);
+  }
+  for (let z = zStart + 0.3; z < zEnd - 0.1; z += 0.6) sleeper(sc, z);
+  rail(sc, 0.72, mid, len); rail(sc, -0.72, mid, len);
+}
+
+SCENES.ballast_wide = (s) => {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9fd3ff); sc.fog = new THREE.Fog(0x9fd3ff, 20, 60);
+  const cam = new THREE.PerspectiveCamera(42, W / H, 0.1, 200); SUN(sc);
+  const grass = mat(0x5fa83c, 0.95);
+  const lawn = new THREE.Mesh(new THREE.BoxGeometry(20, 0.12, 30), grass);
+  lawn.position.set(0, -0.36, 0); lawn.receiveShadow = true; sc.add(lawn);
+  groundLayers(sc, 20, 4, 0, false);
+  trackSection(sc, -12, 12, true, 300);
+  return { sc, cam, update(lt, p) {
+    const a = lerp(0.3, 1.0, ease(p));
+    cam.position.set(Math.sin(a) * 5, lerp(4, 2.5, ease(p)), lerp(14, 10, ease(p)));
+    cam.lookAt(0, -0.3, lerp(-2, 0, p));
+  }, overlay(lt, p) { bigTitle(s.title, (1 - p * 4) + 0.0001); } };
+};
+
+SCENES.ballast_crosssection = (s) => {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9fd3ff); sc.fog = new THREE.Fog(0x9fd3ff, 25, 70);
+  const cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 200); SUN(sc);
+  const grass = mat(0x5fa83c, 0.95);
+  const lawn = new THREE.Mesh(new THREE.BoxGeometry(16, 0.12, 8), grass);
+  lawn.position.set(0, -0.36, -4); lawn.receiveShadow = true; sc.add(lawn);
+  groundLayers(sc, 16, 5, 0, true);
+  const ballastBlock = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.35, 4), mat(0x888078, 0.9));
+  ballastBlock.position.set(0, -0.18, -2); ballastBlock.receiveShadow = true; sc.add(ballastBlock);
+  for (let i = 0; i < 100; i++) {
+    const r = rng(99 + i * 7);
+    const x = (r() - 0.5) * 3.6, z = -2 + (r() - 0.5) * 3.8;
+    ballastStone(sc, x, -0.33 + r() * 0.35, z, 99 + i * 13);
+  }
+  for (let z = -3.5; z < 0; z += 0.6) sleeper(sc, z);
+  rail(sc, 0.72, -2, 4); rail(sc, -0.72, -2, 4);
+  const sleeperSink = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.15, 0.22), mat(0x5a3a1a, 0.9));
+  sleeperSink.position.set(5, -0.05, -2); sc.add(sleeperSink);
+  const railSinkL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.15, 2), mat(0x6a6a6a, 0.3, 0.9));
+  railSinkL.position.set(5.72, 0.075, -2); sc.add(railSinkL);
+  const railSinkR = railSinkL.clone(); railSinkR.position.x = 4.28; sc.add(railSinkR);
+  return { sc, cam, update(lt, p) {
+    const sink = ease(clamp((p - 0.4) / 0.4)) * 0.4;
+    sleeperSink.position.y = -0.05 - sink;
+    railSinkL.position.y = 0.075 - sink; railSinkR.position.y = 0.075 - sink;
+    sleeperSink.rotation.z = sink * 0.15;
+    cam.position.set(lerp(2, -1, ease(p)), lerp(3, 1.5, ease(p)), 12);
+    cam.lookAt(lerp(0, 1.5, ease(p)), -0.8, -2);
+  } };
+};
+
+SCENES.ballast_interlock = (s) => {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9fd3ff);
+  const cam = new THREE.PerspectiveCamera(34, W / H, 0.01, 50); SUN(sc);
+  for (let i = 0; i < 35; i++) {
+    const r = rng(i * 31 + 5);
+    const x = (r() - 0.5) * 1.0, z = (r() - 0.5) * 1.6;
+    const rr = rng(i * 17 + 3);
+    const sx = 0.08 + rr() * 0.1, sy = 0.06 + rr() * 0.06, sz = 0.08 + rr() * 0.1;
+    const geo = new THREE.BoxGeometry(sx, sy, sz);
+    const positions = geo.attributes.position;
+    for (let j = 0; j < positions.count; j++) {
+      positions.setX(j, positions.getX(j) + (rr() - 0.5) * 0.025);
+      positions.setY(j, positions.getY(j) + (rr() - 0.5) * 0.025);
+      positions.setZ(j, positions.getZ(j) + (rr() - 0.5) * 0.025);
+    }
+    geo.computeVertexNormals();
+    const grey = 0.4 + rr() * 0.3;
+    const m = new THREE.Mesh(geo, mat(new THREE.Color(grey, grey * 0.95, grey * 0.88), 0.85));
+    m.position.set(x, rr() * 0.03, z); m.rotation.set(rr() * 1.5, rr() * 1.5, rr() * 1.5);
+    m.castShadow = true; m.receiveShadow = true; sc.add(m);
+  }
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(3, 4), mat(0x6b4a2b, 0.95));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; floor.receiveShadow = true; sc.add(floor);
+  return { sc, cam, update(lt, p) {
+    const a = lerp(-0.3, 0.6, ease(p));
+    cam.position.set(Math.sin(a) * 0.4, lerp(1.5, 0.6, ease(p)), lerp(1.2, 0.5, ease(p)));
+    cam.lookAt(0, 0, lerp(-0.2, 0.2, ease(p)));
+  } };
+};
+
+SCENES.ballast_load = (s) => {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9fd3ff); sc.fog = new THREE.Fog(0x9fd3ff, 25, 70);
+  const cam = new THREE.PerspectiveCamera(42, W / H, 0.1, 200); SUN(sc);
+  const grass = mat(0x5fa83c, 0.95);
+  const lawn = new THREE.Mesh(new THREE.BoxGeometry(20, 0.12, 20), grass);
+  lawn.position.set(0, -0.36, 0); lawn.receiveShadow = true; sc.add(lawn);
+  groundLayers(sc, 20, 4, 0, false);
+  trackSection(sc, -8, 8, true, 200);
+  const wheel = new THREE.Group();
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.12, 24), mat(0x4a4a4a, 0.3, 0.9));
+  rim.rotation.z = Math.PI / 2; wheel.add(rim);
+  const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.03, 24), mat(0x3a3a3a, 0.2, 0.95));
+  flange.rotation.z = Math.PI / 2; flange.position.x = 0.06; wheel.add(flange);
+  wheel.position.set(0.72, 0.5, 0); sc.add(shadowy(wheel));
+  const wheel2 = wheel.clone(); wheel2.position.x = -0.72; sc.add(wheel2);
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.44, 12), mat(0x555555, 0.3, 0.9));
+  axle.rotation.z = Math.PI / 2; axle.position.y = 0.5; sc.add(axle);
+  const carBody = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 4), mat(0x2255aa, 0.7));
+  carBody.position.set(0, 1.6, 0); carBody.castShadow = true; sc.add(carBody);
+  return { sc, cam, update(lt, p) {
+    const trainZ = lerp(-6, 6, p);
+    wheel.position.z = trainZ; wheel2.position.z = trainZ; axle.position.z = trainZ; carBody.position.z = trainZ;
+    const spin = p * 40;
+    wheel.children[0].rotation.x = spin; wheel2.children[0].rotation.x = spin;
+    cam.position.set(3.5, lerp(2.5, 1.5, ease(p)), lerp(12, 8, ease(p)));
+    cam.lookAt(0, lerp(0.5, 0, p), trainZ * 0.3);
+  } };
+};
+
+SCENES.ballast_drain = (s) => {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x7abcee); sc.fog = new THREE.Fog(0x7abcee, 20, 60);
+  const cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 200); SUN(sc);
+  groundLayers(sc, 16, 5, 0, true);
+  const ballastBlock = new THREE.Mesh(new THREE.BoxGeometry(4, 0.35, 4), mat(0x888078, 0.9));
+  ballastBlock.position.set(0, -0.18, -2); ballastBlock.receiveShadow = true; sc.add(ballastBlock);
+  ballastBed(sc, 80, 3.8, -0.33, 0.02, 3.5, 77);
+  for (let z = -3.5; z < 0; z += 0.6) sleeper(sc, z);
+  rail(sc, 0.72, -2, 4); rail(sc, -0.72, -2, 4);
+  const drops = [];
+  const dropMat = new THREE.MeshStandardMaterial({ color: 0x4499dd, roughness: 0.1, transparent: true, opacity: 0.7 });
+  for (let i = 0; i < 40; i++) {
+    const r = rng(i * 23 + 500);
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), dropMat);
+    drop.position.set((r() - 0.5) * 3, 2 + r() * 3, -2 + (r() - 0.5) * 3);
+    sc.add(drop); drops.push({ mesh: drop, startY: 2 + r() * 3, speed: 1.5 + r() * 2, delay: r() * 0.6, x: drop.position.x, z: drop.position.z });
+  }
+  const drainDrops = [];
+  const drainMat = new THREE.MeshStandardMaterial({ color: 0x3388cc, roughness: 0.05, transparent: true, opacity: 0.5 });
+  for (let i = 0; i < 20; i++) {
+    const r = rng(i * 37 + 700);
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), drainMat);
+    drop.position.set((r() - 0.5) * 2.5, -0.35, -2 + (r() - 0.5) * 2.5);
+    drop.visible = false; sc.add(drop); drainDrops.push({ mesh: drop, speed: 0.5 + r() * 1, delay: 0.3 + r() * 0.5, x: drop.position.x, z: drop.position.z });
+  }
+  return { sc, cam, update(lt, p) {
+    drops.forEach(d => {
+      const t = Math.max(0, lt - d.delay);
+      const y = d.startY - t * d.speed;
+      if (y < -0.3) { d.mesh.position.y = d.startY - ((t * d.speed - d.startY - 0.3) % (d.startY + 0.3)); } else { d.mesh.position.y = y; }
+      d.mesh.visible = p > 0.05;
+    });
+    drainDrops.forEach(d => {
+      const t = Math.max(0, lt - 2 - d.delay);
+      if (t > 0 && p > 0.3) { d.mesh.visible = true; d.mesh.position.y = -0.35 - (t * d.speed) % 2; } else { d.mesh.visible = false; }
+    });
+    cam.position.set(lerp(2, 0, ease(p)), lerp(3, 1, ease(p)), 10);
+    cam.lookAt(0, lerp(-0.5, -1.5, ease(p)), -2);
+  } };
+};
+
+SCENES.ballast_tamp = (s) => {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9fd3ff); sc.fog = new THREE.Fog(0x9fd3ff, 25, 70);
+  const cam = new THREE.PerspectiveCamera(42, W / H, 0.1, 200); SUN(sc);
+  const grass = mat(0x5fa83c, 0.95);
+  const lawn = new THREE.Mesh(new THREE.BoxGeometry(20, 0.12, 30), grass);
+  lawn.position.set(0, -0.36, 0); lawn.receiveShadow = true; sc.add(lawn);
+  groundLayers(sc, 20, 4, 0, false);
+  trackSection(sc, -12, 12, true, 300);
+  const tampGroup = new THREE.Group();
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.3, 0.4), mat(0xddaa00, 0.6, 0.3));
+  beam.position.y = 1.2; tampGroup.add(beam);
+  const tools = [];
+  [-0.5, 0.5].forEach(x => {
+    [-0.15, 0.15].forEach(z => {
+      const tool = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.06), mat(0xcccccc, 0.3, 0.8));
+      tool.position.set(x, 0.7, z); tampGroup.add(tool); tools.push(tool);
+    });
+  });
+  tampGroup.position.set(0, 0, 0); sc.add(shadowy(tampGroup));
+  return { sc, cam, update(lt, p) {
+    const tampPhase = (p < 0.5) ? p * 2 : 1;
+    const down = ease(clamp(tampPhase / 0.4));
+    const vibrate = (tampPhase > 0.3 && tampPhase < 0.8) ? Math.sin(lt * 60) * 0.02 : 0;
+    tools.forEach(t => { t.position.y = lerp(1.0, 0.15, down) + vibrate; });
+    beam.position.y = lerp(1.5, 0.8, down) + vibrate * 0.5;
+    tampGroup.position.z = lerp(-2, 2, ease(clamp(p * 1.2)));
+    cam.position.set(lerp(3, -2, ease(p)), lerp(2.5, 4, ease(p)), lerp(8, 14, ease(p)));
+    cam.lookAt(0, 0, tampGroup.position.z);
+  } };
+};
+
 // ---------- timeline ----------
 let SHOTS = [], cur = { i: -1 };
 function prep(list) {

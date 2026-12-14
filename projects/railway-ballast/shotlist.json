@@ -1,0 +1,53 @@
+{
+ "title": "Why Trains Put Rocks Under the Tracks",
+ "fps": 30,
+ "audio": "vo.mp3",
+ "shots": [
+  {
+   "scene": "ballast_wide",
+   "dur": 2.751,
+   "title": [
+    "TRACK",
+    "ROCKS"
+   ],
+   "vo": "Why do trains ride on a bed of crushed rocks?",
+   "voStart": 0,
+   "voEndPad": 0.291
+  },
+  {
+   "scene": "ballast_crosssection",
+   "dur": 5.081,
+   "vo": "Those rocks are called ballast, and without them, the rails would sink into the ground.",
+   "voStart": 0.291,
+   "voEndPad": 0.355
+  },
+  {
+   "scene": "ballast_interlock",
+   "dur": 5.04,
+   "vo": "Each stone is deliberately crushed so its sharp edges lock together like a puzzle.",
+   "voStart": 0.355,
+   "voEndPad": 0.336
+  },
+  {
+   "scene": "ballast_load",
+   "dur": 4.141,
+   "vo": "That grip holds the rails in place even under a hundred tons of force.",
+   "voStart": 0.337,
+   "voEndPad": 0.193
+  },
+  {
+   "scene": "ballast_drain",
+   "dur": 8.993,
+   "vo": "But ballast does something else. The gaps between every stone drain rainwater straight down, keeping the track dry and stopping weeds from taking hold.",
+   "voStart": 0.193,
+   "voEndPad": 0.364
+  },
+  {
+   "scene": "ballast_tamp",
+   "dur": 10.073,
+   "vo": "After the stones are laid, a tamping machine shakes them tight around every sleeper. That bed of rocks is the reason a steel rail stays perfectly straight.",
+   "voStart": 0.364,
+   "voEndPad": 1.134
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Why Trains Put Rocks Under the Tracks",
+  "duration_target": "45s",
+  "word_count": 95,
+  "script": "Why do trains ride on a bed of crushed rocks? Those rocks are called ballast, and without them, the rails would sink into the ground. Each stone is deliberately crushed so its sharp edges lock together like a puzzle. That grip holds the rails in place even under a hundred tons of force. But ballast does something else. The gaps between every stone drain rainwater straight down, keeping the track dry and stopping weeds from taking hold. After the stones are laid, a tamping machine shakes them tight around every sleeper. That bed of rocks is the reason a steel rail stays perfectly straight.",
+  "shots": [
+    {"narration": "Why do trains ride on a bed of crushed rocks?", "visual": "Wide shot of railway track stretching into distance, crushed ballast visible. Title: TRACK ROCKS"},
+    {"narration": "Those rocks are called ballast, and without them, the rails would sink into the ground.", "visual": "Cross-section showing rail+sleeper on ballast layers above subgrade. Without ballast: sleeper sinks."},
+    {"narration": "Each stone is deliberately crushed so its sharp edges lock together like a puzzle.", "visual": "Close-up of angular ballast stones interlocking. Contrast with round pebbles that roll apart."},
+    {"narration": "That grip holds the rails in place even under a hundred tons of force.", "visual": "Train passing over track, force arrows showing load distribution through ballast to ground."},
+    {"narration": "But ballast does something else. The gaps between every stone drain rainwater straight down, keeping the track dry and stopping weeds from taking hold.", "visual": "Rain falling on ballast, water draining through gaps between stones downward."},
+    {"narration": "After the stones are laid, a tamping machine shakes them tight around every sleeper. That bed of rocks is the reason a steel rail stays perfectly straight.", "visual": "Tamping tools going down between sleepers, vibrating. Pull back to reveal straight track."}
+  ]
+}
